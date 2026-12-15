@@ -3,12 +3,249 @@
   "metadata": {
     "name": "pingy_spawn",
     "version": "0.1.0",
-    "spec": "0.1.0",
-    "description": "Pingy spawn escrow/deposit program"
+    "spec": "0.1.0"
   },
   "instructions": [
     {
-      "name": "initializeThreadCore",
+      "name": "open_pump_room",
+      "discriminator": [
+        9,
+        172,
+        61,
+        79,
+        165,
+        86,
+        49,
+        81
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "thread",
+          "writable": true
+        },
+        {
+          "name": "escrow",
+          "writable": true
+        },
+        {
+          "name": "receipt",
+          "writable": true
+        },
+        {
+          "name": "fee_vault",
+          "writable": true
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "thread_id",
+          "type": "string"
+        },
+        {
+          "name": "wallets",
+          "type": "u32"
+        },
+        {
+          "name": "target",
+          "type": "u64"
+        },
+        {
+          "name": "bps",
+          "type": "u16"
+        },
+        {
+          "name": "create_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "launch_pump",
+      "discriminator": [
+        163,
+        44,
+        244,
+        189,
+        85,
+        31,
+        115,
+        175
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "thread",
+          "writable": true
+        },
+        {
+          "name": "escrow",
+          "writable": true
+        },
+        {
+          "name": "receipt",
+          "writable": true
+        },
+        {
+          "name": "buyer",
+          "writable": true
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "ix_sysvar"
+        },
+        {
+          "name": "fee_vault",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "associated_token_program"
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "thread_id",
+          "type": "string"
+        },
+        {
+          "name": "minimum",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "claim_pump",
+      "discriminator": [
+        79,
+        124,
+        245,
+        123,
+        51,
+        234,
+        158,
+        14
+      ],
+      "accounts": [
+        {
+          "name": "user",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "thread",
+          "writable": true
+        },
+        {
+          "name": "escrow",
+          "writable": true
+        },
+        {
+          "name": "receipt",
+          "writable": true
+        },
+        {
+          "name": "buyer"
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "deposit",
+          "writable": true
+        },
+        {
+          "name": "destination",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "associated_token_program"
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "thread_id",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "deny_pending",
+      "discriminator": [
+        90,
+        237,
+        40,
+        91,
+        79,
+        36,
+        214,
+        238
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "thread",
+          "writable": true
+        },
+        {
+          "name": "deposit",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "thread_id",
+          "type": "string"
+        },
+        {
+          "name": "user_pubkey",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "initialize_thread_core",
       "discriminator": [
         82,
         213,
@@ -34,46 +271,48 @@
           "writable": true
         },
         {
-          "name": "curveAuthority"
+          "name": "curve_authority",
+          "docs": [
+            "canonical authority used by later settlement/claim/token flows."
+          ]
         },
         {
-          "name": "spawnPool",
+          "name": "spawn_pool",
           "writable": true
         },
         {
-          "name": "threadEscrow",
+          "name": "thread_escrow",
           "writable": true
         },
         {
-          "name": "systemProgram",
-          "address": "11111111111111111111111111111111"
+          "name": "system_program"
         }
       ],
       "args": [
         {
-          "name": "threadId",
+          "name": "thread_id",
           "type": "string"
         },
         {
-          "name": "minApprovedWallets",
+          "name": "min_approved_wallets",
           "type": "u32"
         },
         {
-          "name": "spawnTargetLamports",
+          "name": "spawn_target_lamports",
           "type": "u64"
         },
         {
-          "name": "maxWalletShareBps",
+          "name": "max_wallet_share_bps",
           "type": "u16"
         },
         {
-          "name": "launchMode",
+          "name": "launch_mode",
           "type": "u8"
         }
       ]
     },
     {
-      "name": "initializeThreadAssets",
+      "name": "initialize_thread_assets",
       "discriminator": [
         80,
         185,
@@ -99,38 +338,36 @@
           "writable": true
         },
         {
-          "name": "curveAuthority"
+          "name": "curve_authority"
         },
         {
           "name": "mint",
           "writable": true
         },
         {
-          "name": "curveTokenVault",
+          "name": "curve_token_vault",
           "writable": true
         },
         {
-          "name": "feeVault",
+          "name": "fee_vault",
           "writable": true
         },
         {
-          "name": "systemProgram",
-          "address": "11111111111111111111111111111111"
+          "name": "system_program"
         },
         {
-          "name": "tokenProgram",
-          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+          "name": "token_program"
         }
       ],
       "args": [
         {
-          "name": "threadId",
+          "name": "thread_id",
           "type": "string"
         }
       ]
     },
     {
-      "name": "pingDeposit",
+      "name": "ping_deposit",
       "discriminator": [
         129,
         34,
@@ -156,27 +393,30 @@
           "writable": true
         },
         {
-          "name": "threadEscrow",
+          "name": "thread_escrow",
           "writable": true
         },
         {
-          "name": "systemProgram",
-          "address": "11111111111111111111111111111111"
+          "name": "fee_vault",
+          "writable": true
+        },
+        {
+          "name": "system_program"
         }
       ],
       "args": [
         {
-          "name": "threadId",
+          "name": "thread_id",
           "type": "string"
         },
         {
-          "name": "amountLamports",
+          "name": "amount_lamports",
           "type": "u64"
         }
       ]
     },
     {
-      "name": "approveUser",
+      "name": "approve_user",
       "discriminator": [
         62,
         2,
@@ -204,17 +444,17 @@
       ],
       "args": [
         {
-          "name": "threadId",
+          "name": "thread_id",
           "type": "string"
         },
         {
-          "name": "userPubkey",
+          "name": "user_pubkey",
           "type": "pubkey"
         }
       ]
     },
     {
-      "name": "revokeApprovedUser",
+      "name": "revoke_approved_user",
       "discriminator": [
         206,
         183,
@@ -233,69 +473,26 @@
         },
         {
           "name": "thread",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  116,
-                  104,
-                  114,
-                  101,
-                  97,
-                  100
-                ]
-              },
-              {
-                "kind": "arg",
-                "path": "threadId"
-              }
-            ]
-          }
+          "writable": true
         },
         {
           "name": "deposit",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  100,
-                  101,
-                  112,
-                  111,
-                  115,
-                  105,
-                  116
-                ]
-              },
-              {
-                "kind": "arg",
-                "path": "threadId"
-              },
-              {
-                "kind": "arg",
-                "path": "userPubkey"
-              }
-            ]
-          }
+          "writable": true
         }
       ],
       "args": [
         {
-          "name": "threadId",
+          "name": "thread_id",
           "type": "string"
         },
         {
-          "name": "userPubkey",
+          "name": "user_pubkey",
           "type": "pubkey"
         }
       ]
     },
     {
-      "name": "unpingWithdraw",
+      "name": "unping_withdraw",
       "discriminator": [
         2,
         97,
@@ -321,19 +518,19 @@
           "writable": true
         },
         {
-          "name": "threadEscrow",
+          "name": "thread_escrow",
           "writable": true
         }
       ],
       "args": [
         {
-          "name": "threadId",
+          "name": "thread_id",
           "type": "string"
         }
       ]
     },
     {
-      "name": "executeSpawn",
+      "name": "execute_spawn",
       "discriminator": [
         109,
         250,
@@ -359,46 +556,44 @@
           "writable": true
         },
         {
-          "name": "curveAuthority"
+          "name": "curve_authority"
         },
         {
           "name": "mint",
           "writable": true
         },
         {
-          "name": "curveTokenVault",
+          "name": "curve_token_vault",
           "writable": true
         },
         {
-          "name": "threadEscrow",
+          "name": "thread_escrow",
           "writable": true
         },
         {
-          "name": "spawnPool",
+          "name": "spawn_pool",
           "writable": true
         },
         {
-          "name": "feeVault",
+          "name": "fee_vault",
           "writable": true
         },
         {
-          "name": "systemProgram",
-          "address": "11111111111111111111111111111111"
+          "name": "system_program"
         },
         {
-          "name": "tokenProgram",
-          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+          "name": "token_program"
         }
       ],
       "args": [
         {
-          "name": "threadId",
+          "name": "thread_id",
           "type": "string"
         }
       ]
     },
     {
-      "name": "claimSpawnTokens",
+      "name": "claim_spawn_tokens",
       "discriminator": [
         9,
         37,
@@ -426,35 +621,32 @@
           "writable": true
         },
         {
-          "name": "curveAuthority"
+          "name": "curve_authority"
         },
         {
           "name": "mint"
         },
         {
-          "name": "curveTokenVault",
+          "name": "curve_token_vault",
           "writable": true
         },
         {
-          "name": "userTokenAccount",
+          "name": "user_token_account",
           "writable": true
         },
         {
-          "name": "tokenProgram",
-          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+          "name": "token_program"
         },
         {
-          "name": "associatedTokenProgram",
-          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+          "name": "associated_token_program"
         },
         {
-          "name": "systemProgram",
-          "address": "11111111111111111111111111111111"
+          "name": "system_program"
         }
       ],
       "args": [
         {
-          "name": "threadId",
+          "name": "thread_id",
           "type": "string"
         }
       ]
@@ -485,48 +677,45 @@
           "writable": true
         },
         {
-          "name": "curveAuthority"
+          "name": "curve_authority"
         },
         {
           "name": "mint",
           "writable": true
         },
         {
-          "name": "curveTokenVault",
+          "name": "curve_token_vault",
           "writable": true
         },
         {
-          "name": "userTokenAccount",
+          "name": "user_token_account",
           "writable": true
         },
         {
-          "name": "spawnPool",
+          "name": "spawn_pool",
           "writable": true
         },
         {
-          "name": "feeVault",
+          "name": "fee_vault",
           "writable": true
         },
         {
-          "name": "tokenProgram",
-          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+          "name": "token_program"
         },
         {
-          "name": "associatedTokenProgram",
-          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+          "name": "associated_token_program"
         },
         {
-          "name": "systemProgram",
-          "address": "11111111111111111111111111111111"
+          "name": "system_program"
         }
       ],
       "args": [
         {
-          "name": "threadId",
+          "name": "thread_id",
           "type": "string"
         },
         {
-          "name": "amountLamports",
+          "name": "amount_lamports",
           "type": "u64"
         }
       ]
@@ -557,44 +746,42 @@
           "writable": true
         },
         {
-          "name": "curveAuthority"
+          "name": "curve_authority"
         },
         {
           "name": "mint",
           "writable": true
         },
         {
-          "name": "curveTokenVault",
+          "name": "curve_token_vault",
           "writable": true
         },
         {
-          "name": "userTokenAccount",
+          "name": "user_token_account",
           "writable": true
         },
         {
-          "name": "spawnPool",
+          "name": "spawn_pool",
           "writable": true
         },
         {
-          "name": "feeVault",
+          "name": "fee_vault",
           "writable": true
         },
         {
-          "name": "tokenProgram",
-          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+          "name": "token_program"
         },
         {
-          "name": "systemProgram",
-          "address": "11111111111111111111111111111111"
+          "name": "system_program"
         }
       ],
       "args": [
         {
-          "name": "threadId",
+          "name": "thread_id",
           "type": "string"
         },
         {
-          "name": "tokenAmount",
+          "name": "token_amount",
           "type": "u64"
         }
       ]
@@ -602,33 +789,7 @@
   ],
   "accounts": [
     {
-      "name": "thread",
-      "discriminator": [
-        186,
-        27,
-        154,
-        111,
-        51,
-        36,
-        159,
-        90
-      ]
-    },
-    {
-      "name": "deposit",
-      "discriminator": [
-        148,
-        146,
-        121,
-        66,
-        207,
-        173,
-        21,
-        227
-      ]
-    },
-    {
-      "name": "curve",
+      "name": "Curve",
       "discriminator": [
         191,
         180,
@@ -641,7 +802,33 @@
       ]
     },
     {
-      "name": "spawnPool",
+      "name": "Deposit",
+      "discriminator": [
+        148,
+        146,
+        121,
+        66,
+        207,
+        173,
+        21,
+        227
+      ]
+    },
+    {
+      "name": "FeeVault",
+      "discriminator": [
+        192,
+        178,
+        69,
+        232,
+        58,
+        149,
+        157,
+        132
+      ]
+    },
+    {
+      "name": "SpawnPool",
       "discriminator": [
         133,
         177,
@@ -654,151 +841,60 @@
       ]
     },
     {
-      "name": "threadEscrow",
+      "name": "Thread",
       "discriminator": [
-        222,
-        110,
-        6,
-        190,
-        176,
-        87,
-        11,
-        91
+        186,
+        27,
+        154,
+        111,
+        51,
+        36,
+        159,
+        90
       ]
     },
     {
-      "name": "feeVault",
+      "name": "ThreadEscrow",
       "discriminator": [
-        192,
-        178,
-        69,
-        232,
-        58,
-        149,
-        157,
-        132
+        142,
+        55,
+        190,
+        134,
+        110,
+        114,
+        50,
+        222
+      ]
+    },
+    {
+      "name": "PumpReceipt",
+      "discriminator": [
+        106,
+        251,
+        162,
+        140,
+        217,
+        196,
+        110,
+        180
       ]
     }
   ],
   "types": [
     {
-      "name": "thread",
+      "name": "Curve",
       "type": {
         "kind": "struct",
         "fields": [
           {
-            "name": "threadId",
-            "type": "string"
-          },
-          {
-            "name": "adminPubkey",
-            "type": "pubkey"
-          },
-          {
-            "name": "spawnState",
-            "type": {
-              "defined": {
-                "name": "spawnState"
-              }
-            }
-          },
-          {
-            "name": "curveInitialized",
-            "type": "bool"
-          },
-          {
-            "name": "launchMode",
-            "type": "u8"
-          },
-          {
-            "name": "pendingCount",
-            "type": "u32"
-          },
-          {
-            "name": "approvedCount",
-            "type": "u32"
-          },
-          {
-            "name": "totalAllocatedLamports",
-            "type": "u64"
-          },
-          {
-            "name": "totalEscrowLamports",
-            "type": "u64"
-          },
-          {
-            "name": "minApprovedWallets",
-            "type": "u32"
-          },
-          {
-            "name": "spawnTargetLamports",
-            "type": "u64"
-          },
-          {
-            "name": "maxWalletShareBps",
-            "type": "u16"
-          }
-        ]
-      }
-    },
-    {
-      "name": "deposit",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "threadId",
-            "type": "string"
-          },
-          {
-            "name": "userPubkey",
-            "type": "pubkey"
-          },
-          {
-            "name": "status",
-            "type": {
-              "defined": {
-                "name": "depositStatus"
-              }
-            }
-          },
-          {
-            "name": "rejectedOnce",
-            "type": "bool"
-          },
-          {
-            "name": "refundableLamports",
-            "type": "u64"
-          },
-          {
-            "name": "allocatedLamports",
-            "type": "u64"
-          },
-          {
-            "name": "spawnTokenAllocation",
-            "type": "u64"
-          },
-          {
-            "name": "spawnTokensClaimed",
-            "type": "u64"
-          }
-        ]
-      }
-    },
-    {
-      "name": "curve",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "threadId",
+            "name": "thread_id",
             "type": "string"
           },
           {
             "name": "state",
             "type": {
               "defined": {
-                "name": "curveLifecycle"
+                "name": "CurveLifecycle"
               }
             }
           },
@@ -807,139 +903,145 @@
             "type": "pubkey"
           },
           {
-            "name": "mintDecimals",
+            "name": "mint_decimals",
             "type": "u8"
           },
           {
-            "name": "curveTokenVault",
+            "name": "curve_token_vault",
             "type": "pubkey"
           },
           {
-            "name": "curveAuthorityBump",
+            "name": "curve_authority_bump",
             "type": "u8"
           },
           {
-            "name": "totalSupply",
+            "name": "total_supply",
             "type": "u64"
           },
           {
-            "name": "virtualSolReserve",
+            "name": "virtual_sol_reserve",
             "type": "u64"
           },
           {
-            "name": "virtualTokenReserve",
+            "name": "virtual_token_reserve",
             "type": "u64"
           },
           {
-            "name": "realSolReserve",
+            "name": "real_sol_reserve",
             "type": "u64"
           },
           {
-            "name": "realTokenReserve",
+            "name": "real_token_reserve",
             "type": "u64"
           },
           {
-            "name": "openingBuyLamports",
+            "name": "opening_buy_lamports",
             "type": "u64"
           },
           {
-            "name": "openingBuyTokens",
+            "name": "opening_buy_tokens",
             "type": "u64"
           },
           {
-            "name": "tradeFeeBps",
+            "name": "trade_fee_bps",
             "type": "u16"
           },
           {
-            "name": "graduationTargetLamports",
+            "name": "graduation_target_lamports",
             "type": "u64"
           }
         ]
       }
     },
     {
-      "name": "spawnPool",
+      "name": "CurveLifecycle",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "PreSpawn"
+          },
+          {
+            "name": "Bonding"
+          },
+          {
+            "name": "Bonded"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Deposit",
       "type": {
         "kind": "struct",
         "fields": [
           {
-            "name": "threadId",
+            "name": "thread_id",
             "type": "string"
+          },
+          {
+            "name": "user_pubkey",
+            "type": "pubkey"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "DepositStatus"
+              }
+            }
+          },
+          {
+            "name": "rejected_once",
+            "type": "bool"
+          },
+          {
+            "name": "refundable_lamports",
+            "type": "u64"
+          },
+          {
+            "name": "allocated_lamports",
+            "type": "u64"
+          },
+          {
+            "name": "spawn_token_allocation",
+            "type": "u64"
+          },
+          {
+            "name": "spawn_tokens_claimed",
+            "type": "u64"
           }
         ]
       }
     },
     {
-      "name": "threadEscrow",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "threadId",
-            "type": "string"
-          }
-        ]
-      }
-    },
-    {
-      "name": "spawnState",
-      "type": {
-        "kind": "enum",
-        "variants": [
-          {
-            "name": "open"
-          },
-          {
-            "name": "closed"
-          }
-        ]
-      }
-    },
-    {
-      "name": "depositStatus",
-      "type": {
-        "kind": "enum",
-        "variants": [
-          {
-            "name": "pending"
-          },
-          {
-            "name": "approved"
-          },
-          {
-            "name": "revoked"
-          },
-          {
-            "name": "rejected"
-          },
-          {
-            "name": "withdrawn"
-          },
-          {
-            "name": "converted"
-          }
-        ]
-      }
-    },
-    {
-      "name": "curveLifecycle",
+      "name": "DepositStatus",
       "type": {
         "kind": "enum",
         "variants": [
           {
-            "name": "preSpawn"
+            "name": "Pending"
           },
           {
-            "name": "bonding"
+            "name": "Approved"
           },
           {
-            "name": "bonded"
+            "name": "Revoked"
+          },
+          {
+            "name": "Rejected"
+          },
+          {
+            "name": "Withdrawn"
+          },
+          {
+            "name": "Converted"
           }
         ]
       }
     },
     {
-      "name": "feeVault",
+      "name": "FeeVault",
       "type": {
         "kind": "struct",
         "fields": [
@@ -949,128 +1051,281 @@
           }
         ]
       }
-    }
-  ],
-  "events": [
-    {
-      "name": "spawnExecuted",
-      "fields": [
-        {
-          "name": "threadId",
-          "type": "string",
-          "index": false
-        },
-        {
-          "name": "totalToUse",
-          "type": "u64",
-          "index": false
-        },
-        {
-          "name": "fee",
-          "type": "u64",
-          "index": false
-        },
-        {
-          "name": "net",
-          "type": "u64",
-          "index": false
-        },
-        {
-          "name": "openingBuyTokens",
-          "type": "u64",
-          "index": false
-        }
-      ]
     },
     {
-      "name": "buyExecuted",
-      "fields": [
-        {
-          "name": "threadId",
-          "type": "string",
-          "index": false
-        },
-        {
-          "name": "user",
-          "type": "pubkey",
-          "index": false
-        },
-        {
-          "name": "grossSol",
-          "type": "u64",
-          "index": false
-        },
-        {
-          "name": "feeSol",
-          "type": "u64",
-          "index": false
-        },
-        {
-          "name": "netSol",
-          "type": "u64",
-          "index": false
-        },
-        {
-          "name": "tokensOut",
-          "type": "u64",
-          "index": false
-        }
-      ]
+      "name": "SpawnPool",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "thread_id",
+            "type": "string"
+          }
+        ]
+      }
     },
     {
-      "name": "sellExecuted",
-      "fields": [
-        {
-          "name": "threadId",
-          "type": "string",
-          "index": false
-        },
-        {
-          "name": "user",
-          "type": "pubkey",
-          "index": false
-        },
-        {
-          "name": "tokensIn",
-          "type": "u64",
-          "index": false
-        },
-        {
-          "name": "grossSolOut",
-          "type": "u64",
-          "index": false
-        },
-        {
-          "name": "feeSol",
-          "type": "u64",
-          "index": false
-        },
-        {
-          "name": "netSolOut",
-          "type": "u64",
-          "index": false
-        }
-      ]
+      "name": "SpawnState",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Open"
+          },
+          {
+            "name": "Closed"
+          }
+        ]
+      }
     },
     {
-      "name": "curveGraduated",
-      "fields": [
-        {
-          "name": "threadId",
-          "type": "string",
-          "index": false
-        },
-        {
-          "name": "finalSolReserve",
-          "type": "u64",
-          "index": false
-        },
-        {
-          "name": "finalTokenReserve",
-          "type": "u64",
-          "index": false
-        }
-      ]
+      "name": "Thread",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "thread_id",
+            "type": "string"
+          },
+          {
+            "name": "admin_pubkey",
+            "type": "pubkey"
+          },
+          {
+            "name": "spawn_state",
+            "type": {
+              "defined": {
+                "name": "SpawnState"
+              }
+            }
+          },
+          {
+            "name": "curve_initialized",
+            "type": "bool"
+          },
+          {
+            "name": "launch_mode",
+            "type": "u8"
+          },
+          {
+            "name": "pending_count",
+            "type": "u32"
+          },
+          {
+            "name": "approved_count",
+            "type": "u32"
+          },
+          {
+            "name": "total_allocated_lamports",
+            "type": "u64"
+          },
+          {
+            "name": "total_escrow_lamports",
+            "type": "u64"
+          },
+          {
+            "name": "min_approved_wallets",
+            "type": "u32"
+          },
+          {
+            "name": "spawn_target_lamports",
+            "type": "u64"
+          },
+          {
+            "name": "max_wallet_share_bps",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ThreadEscrow",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "thread_id",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PumpReceipt",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "create_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "tokens",
+            "type": "u64"
+          },
+          {
+            "name": "claimed",
+            "type": "u64"
+          },
+          {
+            "name": "claims",
+            "type": "u32"
+          },
+          {
+            "name": "launched_at",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "BuyExecuted",
+      "type": {
+        "fields": [
+          {
+            "name": "thread_id",
+            "type": "string"
+          },
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "gross_sol",
+            "type": "u64"
+          },
+          {
+            "name": "fee_sol",
+            "type": "u64"
+          },
+          {
+            "name": "net_sol",
+            "type": "u64"
+          },
+          {
+            "name": "tokens_out",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "CurveGraduated",
+      "type": {
+        "fields": [
+          {
+            "name": "thread_id",
+            "type": "string"
+          },
+          {
+            "name": "final_sol_reserve",
+            "type": "u64"
+          },
+          {
+            "name": "final_token_reserve",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "PingDepositApplied",
+      "type": {
+        "fields": [
+          {
+            "name": "thread_id",
+            "type": "string"
+          },
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "gross_sol",
+            "type": "u64"
+          },
+          {
+            "name": "fee_sol",
+            "type": "u64"
+          },
+          {
+            "name": "committed_sol",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "SellExecuted",
+      "type": {
+        "fields": [
+          {
+            "name": "thread_id",
+            "type": "string"
+          },
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "tokens_in",
+            "type": "u64"
+          },
+          {
+            "name": "gross_sol_out",
+            "type": "u64"
+          },
+          {
+            "name": "fee_sol",
+            "type": "u64"
+          },
+          {
+            "name": "net_sol_out",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "SpawnExecuted",
+      "type": {
+        "fields": [
+          {
+            "name": "thread_id",
+            "type": "string"
+          },
+          {
+            "name": "total_to_use",
+            "type": "u64"
+          },
+          {
+            "name": "fee",
+            "type": "u64"
+          },
+          {
+            "name": "net",
+            "type": "u64"
+          },
+          {
+            "name": "opening_buy_tokens",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
+      }
     }
   ],
   "errors": [
@@ -1086,138 +1341,225 @@
     },
     {
       "code": 6002,
+      "name": "PingAmountTooSmall",
+      "msg": "Ping amount is too small after setup costs"
+    },
+    {
+      "code": 6003,
       "name": "ThreadMismatch",
       "msg": "Thread id mismatch"
     },
     {
-      "code": 6003,
+      "code": 6004,
       "name": "UserMismatch",
       "msg": "User mismatch"
     },
     {
-      "code": 6004,
+      "code": 6005,
       "name": "AmountOverflow",
       "msg": "Amount overflow"
     },
     {
-      "code": 6005,
+      "code": 6006,
       "name": "DepositRejectedPermanently",
       "msg": "Deposit has been rejected permanently"
     },
     {
-      "code": 6006,
+      "code": 6007,
       "name": "NothingToRefund",
       "msg": "Nothing to refund"
     },
     {
-      "code": 6007,
+      "code": 6008,
       "name": "AccountingUnderflow",
       "msg": "Accounting underflow"
     },
     {
-      "code": 6008,
+      "code": 6009,
       "name": "SpawnAlreadyClosed",
       "msg": "Spawn already closed"
     },
     {
-      "code": 6009,
+      "code": 6010,
       "name": "UserBanned",
       "msg": "User is banned from this thread"
     },
     {
-      "code": 6010,
+      "code": 6011,
       "name": "DepositNotRejected",
       "msg": "Deposit is not rejected"
     },
     {
-      "code": 6011,
+      "code": 6012,
       "name": "DepositNotApproved",
       "msg": "Deposit is not approved"
     },
     {
-      "code": 6012,
+      "code": 6013,
       "name": "InsufficientEscrowBalance",
       "msg": "Thread escrow has insufficient available lamports"
     },
     {
-      "code": 6013,
+      "code": 6014,
       "name": "MinApprovedWalletsOutOfBounds",
       "msg": "min_approved_wallets is outside allowed bounds"
     },
     {
-      "code": 6014,
+      "code": 6015,
       "name": "SpawnTargetOutOfBounds",
       "msg": "spawn_target_lamports is outside allowed bounds"
     },
     {
-      "code": 6015,
+      "code": 6016,
       "name": "MaxWalletShareOutOfBounds",
       "msg": "max_wallet_share_bps is outside allowed bounds"
     },
     {
-      "code": 6016,
+      "code": 6017,
       "name": "SpawnTargetNotReached",
       "msg": "Spawn target has not been reached"
     },
     {
-      "code": 6017,
+      "code": 6018,
       "name": "MinApprovedWalletsNotReached",
       "msg": "Minimum approved wallets requirement has not been reached"
     },
     {
-      "code": 6018,
+      "code": 6019,
       "name": "InvalidCurveReserves",
       "msg": "Curve reserves are invalid"
     },
     {
-      "code": 6019,
+      "code": 6020,
       "name": "InvalidCurveMintAuthority",
       "msg": "Curve mint authority is invalid"
     },
     {
-      "code": 6020,
+      "code": 6021,
       "name": "CurveTokenVaultMintMismatch",
       "msg": "Curve token vault mint does not match curve mint"
     },
     {
-      "code": 6021,
+      "code": 6022,
       "name": "MissingApprovedDepositAccounts",
       "msg": "Missing approved deposit accounts required for spawn allocation"
     },
     {
-      "code": 6022,
+      "code": 6023,
       "name": "InvalidDepositRemainingAccount",
       "msg": "Invalid remaining account passed for deposit allocation"
     },
     {
-      "code": 6023,
+      "code": 6024,
       "name": "NothingToClaim",
       "msg": "Nothing to claim"
     },
     {
-      "code": 6024,
+      "code": 6025,
       "name": "SpawnNotClosed",
       "msg": "Spawn is not closed"
     },
     {
-      "code": 6025,
+      "code": 6026,
       "name": "InvalidCurveState",
       "msg": "Curve state does not allow this operation"
     },
     {
-      "code": 6026,
+      "code": 6027,
       "name": "InsufficientSpawnPoolBalance",
       "msg": "Spawn pool has insufficient available lamports"
     },
     {
-      "code": 6027,
+      "code": 6028,
       "name": "InvalidUserTokenAccount",
       "msg": "User token account is invalid"
     },
     {
-      "code": 6028,
+      "code": 6029,
       "name": "InvalidLaunchMode",
       "msg": "Launch mode is invalid"
+    },
+    {
+      "code": 6030,
+      "name": "InvalidPumpCreate",
+      "msg": "Pump creation does not match this room"
+    },
+    {
+      "code": 6031,
+      "name": "InvalidPumpBuy",
+      "msg": "Pump opening purchase did not match the room"
+    },
+    {
+      "code": 6032,
+      "name": "DepositNotPending",
+      "msg": "Deposit must be pending"
+    }
+  ],
+  "events": [
+    {
+      "discriminator": [
+        183,
+        7,
+        73,
+        208,
+        153,
+        81,
+        148,
+        198
+      ],
+      "name": "BuyExecuted"
+    },
+    {
+      "discriminator": [
+        3,
+        228,
+        116,
+        195,
+        148,
+        182,
+        240,
+        104
+      ],
+      "name": "CurveGraduated"
+    },
+    {
+      "discriminator": [
+        240,
+        242,
+        173,
+        245,
+        199,
+        227,
+        55,
+        254
+      ],
+      "name": "PingDepositApplied"
+    },
+    {
+      "discriminator": [
+        119,
+        121,
+        151,
+        201,
+        32,
+        52,
+        63,
+        121
+      ],
+      "name": "SellExecuted"
+    },
+    {
+      "discriminator": [
+        140,
+        145,
+        232,
+        205,
+        97,
+        143,
+        95,
+        186
+      ],
+      "name": "SpawnExecuted"
     }
   ]
 }

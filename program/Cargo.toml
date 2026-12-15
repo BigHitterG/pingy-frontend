@@ -1,3 +1,8 @@
 [workspace]
-members = ["programs/*"]
+members = ["programs/*", "fixtures/*"]
+default-members = ["programs/pingy_spawn"]
 resolver = "2"
+
+[profile.release.package.pingy_spawn]
+opt-level = "s"
+overflow-checks = true

@@ -935,3 +935,24 @@ body.dark-mode .chatRoomTelegram{
     radial-gradient(circle at top right, rgba(255,110,177,0.13), transparent 38%),
     linear-gradient(180deg, #0f1118 0%, #111625 100%);
 }
+
+[hidden]{display:none!important}
+#reviewDialog,#walletHelp{background:var(--surface);color:var(--fg);border:1px solid var(--line);width:min(94vw,460px);max-height:90dvh;overflow:auto}
+#reviewDialog::backdrop,#walletHelp::backdrop{background:#0008}
+#reviewImage{object-fit:cover;border-radius:8px}
+#reviewDetails>div{border-bottom:1px solid var(--line);padding:9px 0}
+#reviewStatus,#txStatus:not(:empty),#distributionSummary{margin-top:8px}
+#txStatus,#reviewDialog,#tokenAddrPill,#launchTrustLines,#roomMeta,#roomDescOut,#newCommitFeePreview{overflow-wrap:anywhere}
+#tokenAddrPill{white-space:normal;max-width:100%}
+#appRoot .row,.modal .row{flex-wrap:wrap}
+@media(max-width:560px){
+  #appRoot input,#appRoot textarea,#appRoot select,.modal input{font-size:16px;max-width:100%;min-width:0}
+  .modal .row>input,#newCommit{flex:1 1 120px}
+  #appRoot .panel,.modal{min-width:0}
+}
+
+#newImgPreview img,#newBannerPreview img{object-fit:contain}
+#roomTitle,#reviewName,#launchNext,.card .name,#chatRoomTitle{overflow-wrap:anywhere}
+#pingersContent{max-height:40dvh;overflow:auto}
+.roomActionDock{bottom:max(12px,env(safe-area-inset-bottom))}
+.roomActionDockBtn{color:#29101d;font-weight:700}

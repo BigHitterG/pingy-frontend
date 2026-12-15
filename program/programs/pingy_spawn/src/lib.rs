@@ -4,6 +4,9 @@ use anchor_lang::system_program;
 use anchor_spl::associated_token::AssociatedToken;
 use anchor_spl::token::{self, Mint, MintTo, Token, TokenAccount, Transfer};
 
+mod pump;
+use pump::*;
+
 declare_id!("FSvYheeHSLjU6UKqka5AnMeaPwsQBrLm8dCL4VtFpf5R");
 
 pub const SPAWN_FEE_BPS: u64 = 100;
@@ -46,6 +49,48 @@ fn compute_spawn_fee_split(gross_lamports: u64) -> Result<(u64, u64)> {
 #[program]
 pub mod pingy_spawn {
     use super::*;
+
+    pub fn open_pump_room(
+        ctx: Context<OpenPumpRoom>,
+        thread_id: String,
+        wallets: u32,
+        target: u64,
+        bps: u16,
+        create_hash: [u8; 32],
+    ) -> Result<()> {
+        pump::open(ctx, thread_id, wallets, target, bps, create_hash)
+    }
+
+    pub fn launch_pump<'info>(
+        ctx: Context<'_, '_, '_, 'info, LaunchPump<'info>>,
+        thread_id: String,
+        minimum: u64,
+    ) -> Result<()> {
+        pump::launch(ctx, thread_id, minimum)
+    }
+
+    pub fn claim_pump(ctx: Context<ClaimPump>, thread_id: String) -> Result<()> {
+        pump::claim(ctx, thread_id)
+    }
+
+    pub fn deny_pending(
+        ctx: Context<ApproveUser>,
+        thread_id: String,
+        user_pubkey: Pubkey,
+    ) -> Result<()> {
+        let thread = &mut ctx.accounts.thread;
+        let deposit = &mut ctx.accounts.deposit;
+        require!(
+            thread.thread_id == thread_id && thread.spawn_state == SpawnState::Open,
+            PingyError::SpawnAlreadyClosed
+        );
+        require!(
+            deposit.user_pubkey == user_pubkey && deposit.status == DepositStatus::Pending,
+            PingyError::UserMismatch
+        );
+        deposit.status = DepositStatus::Rejected;
+        thread.apply_status_transition(DepositStatus::Pending, DepositStatus::Rejected)
+    }
 
     pub fn initialize_thread_core(
         ctx: Context<InitializeThreadCore>,
@@ -167,6 +212,7 @@ pub mod pingy_spawn {
             PingyError::SpawnAlreadyClosed
         );
 
+        require!(thread.launch_mode != DIRECT, PingyError::InvalidLaunchMode);
         let mut is_new_deposit = false;
         {
             let deposit = &mut ctx.accounts.deposit;
@@ -227,6 +273,26 @@ pub mod pingy_spawn {
             let deposit = &mut ctx.accounts.deposit;
             previous_status = deposit.status;
 
+            if thread.launch_mode == COMMUNITY {
+                require!(
+                    !matches!(
+                        previous_status,
+                        DepositStatus::Rejected | DepositStatus::Revoked
+                    ),
+                    PingyError::DepositRejectedPermanently
+                );
+                let cap = thread.spawn_target_lamports * u64::from(thread.max_wallet_share_bps)
+                    / BPS_DENOM;
+                require!(
+                    deposit.refundable_lamports + deposit.allocated_lamports + committed_lamports
+                        <= cap,
+                    PingyError::MaxWalletShareOutOfBounds
+                );
+                require!(
+                    thread.total_allocated_lamports < thread.spawn_target_lamports,
+                    PingyError::SpawnTargetNotReached
+                );
+            }
             if ctx.accounts.user.key() == thread.admin_pubkey {
                 deposit.status = DepositStatus::Approved;
             } else if deposit.status != DepositStatus::Approved {
@@ -272,6 +338,14 @@ pub mod pingy_spawn {
         require!(deposit.user_pubkey == user_pubkey, PingyError::UserMismatch);
 
         let previous_status = deposit.status;
+        require!(
+            thread.spawn_state == SpawnState::Open,
+            PingyError::SpawnAlreadyClosed
+        );
+        require!(
+            previous_status == DepositStatus::Pending,
+            PingyError::DepositNotPending
+        );
         deposit.status = DepositStatus::Approved;
         let thread = &mut ctx.accounts.thread;
         allocate_for_deposit(thread, deposit)?;
@@ -303,6 +377,11 @@ pub mod pingy_spawn {
 
         let allocated_before = deposit.allocated_lamports;
         let previous_status = deposit.status;
+        deposit.refundable_lamports = deposit
+            .refundable_lamports
+            .checked_add(allocated_before)
+            .ok_or(PingyError::AmountOverflow)?;
+        deposit.allocated_lamports = 0;
         deposit.status = DepositStatus::Revoked;
 
         let thread = &mut ctx.accounts.thread;
@@ -319,7 +398,10 @@ pub mod pingy_spawn {
         let thread = &ctx.accounts.thread;
         require!(thread.thread_id == thread_id, PingyError::ThreadMismatch);
         require!(
-            thread.spawn_state == SpawnState::Open,
+            thread.spawn_state == SpawnState::Open
+                || (thread.launch_mode == COMMUNITY
+                    && ctx.accounts.deposit.allocated_lamports == 0
+                    && ctx.accounts.deposit.status != DepositStatus::Approved),
             PingyError::SpawnAlreadyClosed
         );
 
@@ -765,11 +847,25 @@ fn allocate_for_deposit(
         .ok_or(PingyError::AmountOverflow)?;
     let wallet_remaining = wallet_cap.saturating_sub(deposit.allocated_lamports);
 
+    // Leave one base unit per still-required wallet, so a few early
+    // approvals can never make the wallet threshold impossible to reach.
+    let remaining_needed = if thread.launch_mode == COMMUNITY {
+        let is_new = deposit.allocated_lamports == 0;
+        let missing = thread
+            .min_approved_wallets
+            .saturating_sub(thread.approved_count + u32::from(is_new));
+        remaining_needed.saturating_sub(u64::from(missing))
+    } else {
+        remaining_needed
+    };
     let movable = deposit
         .refundable_lamports
         .min(remaining_needed)
         .min(wallet_remaining);
 
+    if thread.launch_mode == COMMUNITY {
+        require!(movable > 0, PingyError::NothingToClaim);
+    }
     if movable == 0 {
         return Ok(());
     }
@@ -1078,7 +1174,7 @@ pub struct InitializeThreadCore<'info> {
         seeds = [b"thread", room_seed_bytes(&thread_id).as_ref()],
         bump
     )]
-    pub thread: Account<'info, Thread>,
+    pub thread: Box<Account<'info, Thread>>,
     #[account(
         init,
         payer = admin,
@@ -1086,9 +1182,8 @@ pub struct InitializeThreadCore<'info> {
         seeds = [b"curve", room_seed_bytes(&thread_id).as_ref()],
         bump
     )]
-    // Pump.fun prespawn create still initializes curve state so post-spawn
-    // settlement/claim instructions have canonical reserves and lifecycle state.
-    pub curve: Account<'info, Curve>,
+    // Legacy native rooms keep their curve. New Pump rooms use OpenPumpRoom.
+    pub curve: Box<Account<'info, Curve>>,
     #[account(
         seeds = [b"curve_authority", room_seed_bytes(&thread_id).as_ref()],
         bump
@@ -1105,7 +1200,7 @@ pub struct InitializeThreadCore<'info> {
     )]
     // Spawn pool is still required by sweep/settlement logic; keeping it in
     // core init avoids later lifecycle instructions failing on missing account.
-    pub spawn_pool: Account<'info, SpawnPool>,
+    pub spawn_pool: Box<Account<'info, SpawnPool>>,
     #[account(
         init,
         payer = admin,
@@ -1113,7 +1208,7 @@ pub struct InitializeThreadCore<'info> {
         seeds = [b"escrow", room_seed_bytes(&thread_id).as_ref()],
         bump
     )]
-    pub thread_escrow: Account<'info, ThreadEscrow>,
+    pub thread_escrow: Box<Account<'info, ThreadEscrow>>,
     pub system_program: Program<'info, System>,
 }
 
@@ -1127,13 +1222,13 @@ pub struct InitializeThreadAssets<'info> {
         seeds = [b"thread", room_seed_bytes(&thread_id).as_ref()],
         bump
     )]
-    pub thread: Account<'info, Thread>,
+    pub thread: Box<Account<'info, Thread>>,
     #[account(
         mut,
         seeds = [b"curve", room_seed_bytes(&thread_id).as_ref()],
         bump
     )]
-    pub curve: Account<'info, Curve>,
+    pub curve: Box<Account<'info, Curve>>,
     #[account(
         seeds = [b"curve_authority", room_seed_bytes(&thread_id).as_ref()],
         bump
@@ -1149,7 +1244,7 @@ pub struct InitializeThreadAssets<'info> {
         mint::authority = curve_authority,
         mint::freeze_authority = curve_authority
     )]
-    pub mint: Account<'info, Mint>,
+    pub mint: Box<Account<'info, Mint>>,
     #[account(
         init_if_needed,
         payer = admin,
@@ -1158,7 +1253,7 @@ pub struct InitializeThreadAssets<'info> {
         token::mint = mint,
         token::authority = curve_authority
     )]
-    pub curve_token_vault: Account<'info, TokenAccount>,
+    pub curve_token_vault: Box<Account<'info, TokenAccount>>,
     #[account(
         init_if_needed,
         payer = admin,
@@ -1166,7 +1261,7 @@ pub struct InitializeThreadAssets<'info> {
         seeds = [b"fee_vault"],
         bump
     )]
-    pub fee_vault: Account<'info, FeeVault>,
+    pub fee_vault: Box<Account<'info, FeeVault>>,
     pub system_program: Program<'info, System>,
     pub token_program: Program<'info, Token>,
 }
@@ -1766,6 +1861,12 @@ pub enum PingyError {
     InvalidUserTokenAccount,
     #[msg("Launch mode is invalid")]
     InvalidLaunchMode,
+    #[msg("Pump creation does not match this room")]
+    InvalidPumpCreate,
+    #[msg("Pump opening purchase did not match the room")]
+    InvalidPumpBuy,
+    #[msg("Deposit must be pending")]
+    DepositNotPending,
 }
 
 #[cfg(test)]
