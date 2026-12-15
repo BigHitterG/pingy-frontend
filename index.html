@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>pingy — spawn + bond mock</title>
+  <title>pingy — community launches on Solana</title>
   <link rel="icon" type="image/png" href="./assets/IMG_1567.png" />
   <link rel="stylesheet" href="./styles.css">
 </head>
@@ -30,7 +30,13 @@
         <button class="btn subtle" id="homeBtn" style="display:none;">home</button>
       </div>
     </div>
-    <!-- HOME VIEW: discovery and coin creation -->
+    <div class="panel" id="onchainBanner" style="margin-bottom:10px">
+      <span class="muted tiny" id="onchainBannerText">Checking devnet…</span>
+      <button class="btn subtle small" id="setupTable" hidden>prepare devnet table</button>
+      <div id="txStatus" role="status"></div>
+      <a id="txLink" hidden class="linkBtn" rel="noopener noreferrer" target="_blank">view transaction</a>
+      <button class="btn subtle small" id="recoverTx" hidden>check status</button>
+    </div>
     <div class="view on" id="homeView">
       <!-- Spawn coin (collapsible) -->
       <div class="panel collapse" id="createCoinWrap" style="margin-bottom:10px;">
@@ -40,25 +46,25 @@
         <div class="collapseBody" id="createCoinBody">
           <div class="col" style="gap:10px;">
             <div class="panel">
-              <div class="muted" style="margin-bottom:8px;">community launch room • launches to market after spawn</div>
+              <div class="muted" style="margin-bottom:8px;">1 · coin details &nbsp; 2 · review room &nbsp; 3 · launch on Pump.fun</div>
               <div class="h">details</div>
               <div class="muted">name</div>
-              <input id="newName" placeholder="e.g. cats" maxlength="32" />
+              <input id="newName" aria-label="Coin name" placeholder="e.g. cats" maxlength="32" />
               <div class="muted">ticker ($)</div>
               <div class="row">
                 <span class="k">$</span>
-                <input id="newTicker" placeholder="CATS" maxlength="10" style="flex:1; min-width:160px;" />
+                <input id="newTicker" aria-label="Ticker" placeholder="CATS" maxlength="10" style="flex:1; min-width:160px;" />
               </div>
               <div class="muted">description</div>
-              <textarea id="newDesc" placeholder="what is this coin about?" maxlength="200"></textarea>
+              <textarea id="newDesc" aria-label="Description" placeholder="what is this coin about?" maxlength="200"></textarea>
               <div class="muted" style="margin-top:8px;">launch type</div>
-              <select id="newLaunchMode">
+              <select id="newLaunchMode" aria-label="Launch type">
                 <option value="spawn" selected>Spawn</option>
                 <option value="instant">Instant</option>
               </select>
               <div id="spawnLaunchSettings" style="display:block;">
                 <div class="muted" style="margin-top:8px;">launch preset</div>
-                <select id="newPreset">
+                <select id="newPreset" aria-label="Launch preset">
                   <option value="fast" selected>Fast (10 wallets, 3 SOL)</option>
                   <option value="balanced">Balanced (20 wallets, 5 SOL)</option>
                   <option value="high_quality">High Quality (30 wallets, 8 SOL)</option>
@@ -69,15 +75,15 @@
                   <div class="launchConfigGrid">
                     <div>
                       <div class="muted">Minimum approved wallets</div>
-                      <input id="customMinWallets" type="number" min="10" max="50" step="1" />
+                      <input id="customMinWallets" aria-label="Minimum approved wallets" type="number" min="10" max="50" step="1" />
                     </div>
                     <div>
                       <div class="muted">Spawn target (SOL)</div>
-                      <input id="customSpawnTargetSol" type="number" min="1" max="100" step="0.1" />
+                      <input id="customSpawnTargetSol" aria-label="Target in SOL" type="number" min="1" max="100" step="0.1" />
                     </div>
                     <div>
                       <div class="muted">Max wallet share (%)</div>
-                      <input id="customMaxWalletSharePct" type="number" min="2" max="20" step="0.1" />
+                      <input id="customMaxWalletSharePct" aria-label="Maximum wallet share in percent" type="number" min="2" max="20" step="0.1" />
                     </div>
                   </div>
                   <div class="fieldError tiny" id="customLaunchError" style="display:none;"></div>
@@ -85,31 +91,24 @@
                 </div>
                 <div class="muted tiny" id="presetCapHint" style="margin-top:6px;">Cap per wallet: 0.350 SOL (7%) • Launch requires 20 approved wallets and 5.0 SOL.</div>
               </div>
-              <div class="muted tiny" id="instantLaunchHint" style="margin-top:6px; display:none;">Launches directly to market routing. No spawn phase.</div>
+              <div class="muted tiny" id="instantLaunchHint" style="margin-top:6px; display:none;">Skip the group raise. Create a room, then review the Pump.fun transaction.</div>
               <div class="row" style="margin-top:8px; justify-content:space-between;">
                 <div class="muted">coin image <span aria-hidden="true">*</span></div>
                 <button class="infoIconBtn" id="coinImageInfoBtn" type="button" aria-expanded="false" title="image requirements">i</button>
               </div>
               <div class="panel muted tiny" id="coinImageInfo" style="display:none; margin-bottom:6px;">
-                <div><b>File size and type</b></div>
-                <div>• Image - max 15mb. '.jpg', '.gif' or '.png' recommended</div>
-                <div>• Video - max 30mb. '.mp4' recommended</div>
-                <div style="margin-top:6px;"><b>Resolution and aspect ratio</b></div>
-                <div>• Image - min. 1000x1000px, 1:1 square recommended</div>
-                <div>• Video - 16:9 or 9:16, 1080p+ recommended</div>
+                <div>Square JPG, GIF or PNG up to 1.5 MB. A 1000 × 1000 image works well.</div>
               </div>
-              <input id="newImg" type="file" accept=".jpg,.jpeg,.gif,.png,image/*" required aria-describedby="newImgError" />
+              <input id="newImg" aria-label="Coin image" type="file" accept="image/png,image/jpeg,image/gif" required aria-describedby="newImgError" />
               <div class="fieldError tiny" id="newImgError" style="display:none; margin-top:6px;"></div>
               <div class="imgPrev" id="newImgPreview" style="margin-top:6px;"><span class="muted">no coin image</span></div>
 
               <details style="margin-top:8px;">
                 <summary class="muted" style="cursor:pointer;">add banner (optional)</summary>
                 <div class="muted" style="margin-top:8px;">upload banner</div>
-                <div class="muted tiny">This will be shown on the coin page in addition to the coin image. images or animated gifs up to 5mb, 3:1 / 1500x500px original. You can only do this when creating the coin, and it cannot be changed later.</div>
-                <input id="newBanner" type="file" accept=".jpg,.jpeg,.gif,.png,image/*" style="margin-top:6px;" />
+                <div class="muted tiny">Optional 3:1 banner. JPG, GIF or PNG up to 1 MB.</div>
+                <input id="newBanner" aria-label="Banner" type="file" accept="image/png,image/jpeg,image/gif" style="margin-top:6px;" />
                 <div class="imgPrev" id="newBannerPreview" style="margin-top:6px;"><span class="muted">no banner</span></div>
-                <div class="muted tiny" style="margin-top:6px;">File size and type</div>
-                <div class="muted tiny">• Image - max 4.3mb. '.jpg', '.gif' or '.png' recommended</div>
                 <div class="muted tiny" style="margin-top:6px;">Resolution and aspect ratio</div>
                 <div class="muted tiny">• 3:1 aspect ratio, 1500x500px recommended</div>
               </details>
@@ -123,27 +122,28 @@
               </div>
               <div class="panel muted tiny" id="socialsInfo" style="display:none; margin-bottom:8px;">Coin data (social links, banner, etc) can only be added now, and can't be changed or edited after creation</div>
               <div class="muted">x / twitter</div>
-              <input id="newX" placeholder="https://x.com/yourhandle" maxlength="120" />
+              <input id="newX" aria-label="X profile" placeholder="https://x.com/yourhandle" maxlength="120" />
               <div class="muted">telegram</div>
-              <input id="newTg" placeholder="https://t.me/yourgroup" maxlength="120" />
+              <input id="newTg" aria-label="Telegram URL" placeholder="https://t.me/yourgroup" maxlength="120" />
               <div class="muted">website</div>
-              <input id="newWeb" placeholder="https://example.com" maxlength="120" />
+              <input id="newWeb" aria-label="Website" placeholder="https://example.com" maxlength="120" />
             </div>
 
             <div class="panel">
-              <div class="h">optional creator buy</div>
-              <div class="muted">Optional creator buy used at launch.</div>
+              <div class="h" id="spendTitle">creator contribution</div>
+              <div class="muted" id="spendHelp"></div>
               <div class="row" style="margin-top:8px;">
                 <div class="muted" style="min-width:120px;">SOL</div>
-                <input id="newCommit" placeholder="e.g. 0.50" inputmode="decimal" style="max-width:220px;" />
+                <input id="newCommit" aria-label="Creator budget in SOL" placeholder="e.g. 0.50" inputmode="decimal" style="max-width:220px;" />
                 <button class="btn subtle" id="newCommitMaxBtn" type="button">MAX</button>
               </div>
               <div class="muted tiny" id="newCommitFeePreview" style="margin-top:8px;">Total spend: 0.000 SOL • Pingy fee: 0.000 SOL • Setup cost: 0.000 SOL • Committed: 0.000 SOL</div>
-              <div class="muted" style="margin-top:8px;">Your entered amount is the exact total transaction outflow (excluding Solana network fee). Pingy takes a 1% fee. Setup cost is exact for this create path. Committed is the exact remainder tracked for your position. Network fee is charged separately by Solana/Phantom.</div>
+              <div class="muted" id="creatorTerms" style="margin-top:8px;"></div>
             </div>
-
+            <div role="alert" class="fieldError" id="formError"></div>
             <div class="row" style="justify-content:flex-end;">
-              <button class="btn" id="createCoinBtn">spawn</button>
+              <button class="btn subtle" id="restoreDraft" hidden>restore draft</button>
+              <button class="btn" id="createCoinBtn">review room</button>
             </div>
           </div>
         </div>
@@ -169,10 +169,12 @@
               <!-- Cards pinned near top -->
         <div class="panel" style="margin-top:10px;">
           <div class="row" style="justify-content:space-between;align-items:baseline;">
-            <div class="h" style="margin:0;">live</div>
-            <div class="muted">spawning → external market → bonded</div>
+            <div class="h" style="margin:0;">rooms</div>
+            <div class="muted">community rooms · devnet</div>
           </div>
           <div class="cardsRow" id="cardsRow" style="margin-top:8px;"></div>
+          <div id="noRooms" class="muted">No rooms yet. Use spawn coin to preview your launch.</div>
+          <button class="btn subtle small" id="moreRooms" hidden>load older rooms</button>
         </div>
 
       </div>
@@ -205,6 +207,7 @@
       <div class="panel" style="margin-top:10px;">
         <div class="h">bio</div>
         <div class="muted" id="profileBioOut">no bio yet.</div>
+        <div class="muted tiny">Profile edits and follows only appear on this device.</div>
         <div class="row" style="margin-top:8px;">
           <a class="linkBtn" id="profileSocialOut" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">social</a>
         </div>
@@ -221,7 +224,7 @@
       <div class="row profileTabs" style="margin-top:10px;">
         <button class="btn subtle" id="profileTabBalances">balances</button>
         <button class="btn subtle" id="profileTabCoins">coins</button>
-        <button class="btn subtle" id="profileTabRewards">creator rewards</button>
+        <button class="btn subtle" hidden id="profileTabRewards">creator rewards</button>
         <button class="btn subtle" id="profileTabFollowers">followers</button>
       </div>
 
@@ -261,8 +264,14 @@
         <div class="muted tiny" id="spawnProgressLine" style="margin-top:6px;"></div>
       </div>
 
-      <div class="panel" id="bondedStatusPanel" style="margin-bottom:8px; display:none;">
-        <div class="muted tiny" id="bondedStatusLine">This launch has completed its Pingy spawn phase.</div>
+      <div class="panel" style="margin-bottom:8px">
+        <div id="launchNext" role="status"></div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn" id="pumpLaunchBtn" hidden>review Pump.fun launch</button>
+          <button class="btn subtle small" id="manageBtn" hidden>review pingers</button>
+          <button class="btn subtle small" id="withdrawBtn" hidden>withdraw</button>
+          <button class="btn subtle small" id="refreshExternalStatusBtn">refresh</button>
+        </div>
       </div>
 
       <div class="panel" id="launchTrustPanel" style="margin-bottom:8px;">
@@ -272,107 +281,21 @@
         </button>
         <div id="launchTrustBody" style="display:none; margin-top:6px;">
           <div class="muted tiny" id="launchTrustLines"></div>
-          <div class="row" style="margin-top:8px; gap:6px;">
-            <button class="btn subtle small" id="openPumpfunBtn" style="display:none;">open on pump.fun</button>
-            <button class="btn subtle small" id="refreshExternalStatusBtn" style="display:none;">refresh status</button>
-            <button class="btn subtle small" id="markLiveDevBtn" style="display:none;">mark live (dev)</button>
-            <button class="btn subtle small" id="simulateDistributionSettlementDevBtn" style="display:none;">simulate settlement complete (dev)</button>
-            <button class="btn subtle small" id="settleDistributionBtn" style="display:none;">settle distribution</button>
-            <button class="btn subtle small" id="pumpLaunchBtn" style="display:none;">launch on pump.fun</button>
-          </div>
+
         </div>
       </div>
 
-      <div class="panel" id="externalLaunchPanel" style="margin-bottom:8px; display:none;">
-        <div class="h">external launch</div>
-        <div class="muted tiny" id="externalLaunchSummary" style="margin-top:6px;">—</div>
+      <div class="panel" id="marketPanel" hidden>
+        <div class="h">Pump.fun · Solana devnet</div>
+        <div class="row"><a class="linkBtn" id="tokenAddrPill" target="_blank" rel="noopener noreferrer"></a>
+          <button class="btn subtle small" id="copyTokenBtn">copy mint</button></div>
+        <div class="muted" id="distributionSummary"></div>
       </div>
-
-      <div class="panel" id="externalDebugPanel" style="margin-bottom:8px; display:none;">
-        <div class="h">external debug</div>
-        <div class="muted tiny" id="externalDebugSummary" style="margin-top:6px;">—</div>
-      </div>
-
-      <div class="panel" id="distributionPanel" style="margin-bottom:8px; display:none;">
-        <div class="h">distribution</div>
-        <div class="muted tiny" id="distributionSummary" style="margin-top:6px;">—</div>
-        <div class="muted tiny" id="distributionReceiptsPreview" style="margin-top:6px;"></div>
-      </div>
-
-      <!-- Market / chart -->
-      <div class="panel" id="marketPanel" style="margin-bottom:8px;">
-        <div class="row" style="justify-content:space-between; align-items:flex-start; gap:12px;">
-          <div style="min-width:120px;">
-            <div class="muted">market cap</div>
-            <div style="font-weight:700;font-size:22px;line-height:1.1;" id="marketCapBig">$0</div>
-            <div class="muted" id="marketChange">—</div>
-            <div class="muted" style="margin-top:6px;">token address</div>
-            <div class="row" style="gap:6px; align-items:center;">
-              <span class="k" id="tokenAddrPill">—</span>
-              <button class="btn subtle small" id="copyTokenBtn">copy</button>
-            </div>
-          </div>
-          <div style="flex:1; min-width:240px;">
-            <div class="roomChartShell" aria-label="room chart shell">
-              <div class="roomChartToolbar">
-                <div class="roomChartToolbarLeft">
-                  <div class="roomChartStatMain" id="chartCurrentMetric">Current MC: $0</div>
-                  <div class="btnGroup" id="chartMetricMode" aria-label="metric mode">
-                    <button class="btn subtle small chartToggle active" id="chartMetricMcap" data-chart-metric="mcap">MCap</button>
-                    <button class="btn subtle small chartToggle" id="chartMetricPrice" data-chart-metric="price">Price</button>
-                  </div>
-                  <div class="btnGroup" id="chartDenomMode" aria-label="denomination mode">
-                    <button class="btn subtle small chartToggle active" id="chartDenomUsd" data-chart-denom="usd">USD</button>
-                    <button class="btn subtle small chartToggle" id="chartDenomSol" data-chart-denom="sol">SOL</button>
-                  </div>
-                </div>
-                <div class="roomChartToolbarRight">
-                  <div class="chartDisplayMode">Candles</div>
-                  <div class="roomChartAth" id="chartAth">ATH: $0</div>
-                </div>
-              </div>
-              <div class="roomChartTopStats" id="roomChartTopStats"></div>
-              <div class="roomChartSubToolbar">
-                <div class="chartToolRail" aria-hidden="true">
-                  <span class="chartToolDot"></span>
-                  <span class="chartToolDot"></span>
-                  <span class="chartToolDot"></span>
-                </div>
-                <div class="btnGroup" id="chartTimeframes" aria-label="chart timeframe">
-                  <button class="btn subtle small chartTfBtn active" data-tf="1m">1m</button>
-                  <button class="btn subtle small chartTfBtn" data-tf="5m">5m</button>
-                  <button class="btn subtle small chartTfBtn" data-tf="15m">15m</button>
-                  <button class="btn subtle small chartTfBtn" data-tf="1h">1h</button>
-                  <button class="btn subtle small chartTfBtn" data-tf="4h">4h</button>
-                  <button class="btn subtle small chartTfBtn" data-tf="1d">1d</button>
-                </div>
-              </div>
-              <div class="roomChartWrap">
-                <div class="spark" id="roomChart" aria-label="price chart"></div>
-                <div class="roomChartTooltip" id="roomChartTooltip" hidden>—</div>
-              </div>
-            </div>
-            <div class="muted" id="roomChartStatus" style="margin-top:6px;">launch formation chart</div>
-            <div class="muted tiny" style="margin-top:4px;">Charting by <a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noopener noreferrer">TradingView Lightweight Charts</a></div>
-          </div>
-        </div>
-      </div>
-
 
       <div class="row" style="gap:8px; margin-bottom:8px;">
         <div class="muted" id="meLine">—</div>
       </div>
 
-      <div class="panel" id="devSimPanel" style="margin-bottom:8px; display:none;">
-        <div class="tiny" style="margin-bottom:6px;"><b>dev simulator</b> (local-only)</div>
-        <div class="row" style="gap:6px; flex-wrap:wrap;">
-          <button class="btn subtle small" id="devSimStart5">start 5m simulation</button>
-          <button class="btn subtle small" id="devSimStart10">start 10m simulation</button>
-          <button class="btn subtle small" id="devSimStop">stop simulation</button>
-          <button class="btn subtle small" id="devSimReset">reset simulated room state</button>
-        </div>
-        <div class="muted tiny" id="devSimStatus" style="margin-top:6px;">idle</div>
-      </div>
 
       <div class="panel spawnSuccessPanel" id="spawnSuccessPanel" style="margin-bottom:8px; display:none;">
         <div class="h" id="spawnSuccessTitle">Spawn successful. Token is now live.</div>
@@ -413,11 +336,12 @@
 
       <div class="chatRoomShell" style="margin-top:10px;">
         <div class="chatRoomChatPanel chatRoomTelegram panel">
+          <div class="muted tiny" id="chatStatus">Public discussion · Sign each post with your wallet. No SOL is spent.</div>
           <div class="chat chatRoomChat" id="chatBox"></div>
         </div>
         <div class="composer panel">
           <textarea id="msgInput" rows="1" placeholder="ping to post" maxlength="300" disabled></textarea>
-          <button class="btn" id="sendBtn" disabled>send</button>
+          <button class="btn" id="sendBtn" disabled>sign &amp; post</button>
         </div>
       </div>
     </div>
@@ -460,6 +384,21 @@
     </div>
   </div>
 
+  <dialog id="walletHelp" class="modal" aria-labelledby="walletHelpTitle">
+    <div class="modalHead"><h2 class="modalTitle" id="walletHelpTitle">Connect with Phantom</h2><button class="btn subtle small" id="walletHelpClose">back</button></div>
+    <p id="walletHelpHint"></p>
+    <a id="walletHelpLink" class="linkBtn" rel="noopener noreferrer" target="_blank"></a>
+  </dialog>
+  <dialog id="reviewDialog" class="modal" aria-labelledby="reviewTitle">
+    <div class="modalHead"><h2 class="modalTitle" id="reviewTitle">Review room</h2><button class="btn subtle small" id="reviewClose">back</button></div>
+    <div class="row"><img id="reviewImage" width="52" height="52" alt=""/><b id="reviewName"></b></div>
+    <div id="reviewDetails"></div>
+    <div class="muted" role="status" id="reviewStatus"></div>
+    <div class="row" style="margin-top:12px; justify-content:flex-end">
+      <button class="btn subtle" id="saveDraft">save draft</button>
+      <button class="btn" id="reviewConfirm">confirm</button>
+    </div>
+  </dialog>
   <!-- TOAST -->
   <div class="toast" id="toast">
     <div class="muted" id="toastText">connect wallet first.</div>
@@ -518,7 +457,7 @@
           <div class="h">amount</div>
           <div class="row" style="margin-top:8px;">
             <div class="muted" id="pingAmountUnit" style="min-width:120px;">SOL</div>
-            <input id="pingAmount" placeholder="e.g. 0.10" inputmode="decimal" style="max-width:220px;" />
+            <input id="pingAmount" aria-label="Contribution in SOL" placeholder="e.g. 0.10" inputmode="decimal" style="max-width:220px;" />
             <button class="btn subtle" id="pingMaxBtn" type="button">MAX</button>
           </div>
           <div class="muted tiny" id="pingFeePreview" style="margin-top:8px;">Input: 0.000 SOL • Pingy fee: 0.000 SOL • Committed: 0.000 SOL</div>
@@ -536,7 +475,7 @@
         </div>
 
         <div class="row pingModalActions" style="justify-content:flex-end;">
-          <button class="btn subtle" id="pingWalletSmokeTest">wallet smoke test (1 lamport)</button>
+
           <button class="btn" id="pingConfirm">ping</button>
           <button class="btn" id="unpingConfirm" style="display:none;">unping (withdraw contribution)</button>
         </div>
@@ -562,7 +501,7 @@
           <input id="shareOut" readonly />
           <button class="btn subtle" id="shareCopy">copy</button>
         </div>
-        <div class="muted">mock hash link like: #room=r1</div>
+        <div class="muted">Anyone with this link can view the devnet room.</div>
       </div>
     </div>
   </div>
@@ -578,7 +517,7 @@
     <a href="#/revenue">Revenue</a>
   </footer>
 
-<script src="https://unpkg.com/lightweight-charts@5.1.0/dist/lightweight-charts.standalone.production.js"></script>
+
 <script type="module" src="./app.js"></script>
 </body>
 </html>
